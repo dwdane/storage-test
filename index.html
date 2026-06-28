@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Storage Test</title>
+
+  <!-- PWA: makes "Add to Home Screen" install a standalone app, which is what
+       exempts iOS from the 7-day script-storage eviction cap. -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#b5739d" />
+
+  <!-- iOS-specific standalone hints. -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Storage Test" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>IndexedDB Durability Test</h1>
+      <p class="sub">
+        A disposable check: does an installed iOS home-screen app keep its
+        IndexedDB data over days of non-use? Install this, add some entries,
+        then come back in a week and check the numbers.
+      </p>
+    </header>
+
+    <section class="card" id="persist-card">
+      <h2>Persistent storage</h2>
+      <p class="big" id="persist-status">Checking…</p>
+      <p class="hint" id="persist-detail"></p>
+      <button id="request-persist" class="secondary">Request persistent storage</button>
+    </section>
+
+    <section class="card">
+      <h2>Stored data</h2>
+      <div class="stat-row">
+        <span>Total entries</span>
+        <span class="stat" id="count">—</span>
+      </div>
+      <div class="stat-row">
+        <span>First written</span>
+        <span class="stat" id="first-written">—</span>
+      </div>
+      <div class="stat-row">
+        <span>Most recent</span>
+        <span class="stat" id="last-written">—</span>
+      </div>
+      <div class="stat-row">
+        <span>Survived for</span>
+        <span class="stat" id="age">—</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Estimated quota</h2>
+      <div class="stat-row">
+        <span>Used</span>
+        <span class="stat" id="usage">—</span>
+      </div>
+      <div class="stat-row">
+        <span>Available</span>
+        <span class="stat" id="quota">—</span>
+      </div>
+    </section>
+
+    <section class="actions">
+      <button id="add-one">Add 1 entry</button>
+      <button id="add-many">Add 500 entries</button>
+      <button id="reload" class="secondary">Refresh stats</button>
+      <button id="clear" class="danger">Clear all data</button>
+    </section>
+
+    <section class="card">
+      <h2>Recent entries</h2>
+      <ul id="entry-list" class="entries"></ul>
+    </section>
+
+    <footer>
+      <p class="hint" id="env"></p>
+      <p class="hint">
+        How to test: install to your home screen, tap "Request persistent
+        storage", add some entries, then close the app and don't open it for
+        7+ days. Reopen and confirm the count and "first written" are unchanged.
+      </p>
+    </footer>
+  </main>
+
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
